@@ -1,83 +1,83 @@
 #include "base.h" 
-#include <stdio.h>
 
+// ------------ PROTOTYPES ------------ // 
 void printArena(Arena* arena); 
 
-typedef struct person {
-    u32 ID; 
-    char* firstName; 
-    char* lastName; 
-} Student;
+// --------- TYPEDEF INSTANCES -------- // 
+typedef struct {
+    int ID; 
+    char* name; 
+} Person; 
 
-typedef struct pt {
-    i32 x;
-    i32 y;
-} Point;
+typedef struct {
+    int x; 
+    int y;
+} Point; 
 
+typedef struct {
+    int key; 
+    void* value; 
+} entry_t; 
+
+typedef struct node {
+    void* value; 
+    struct node* next;
+} node_t; 
+/* MAIN CONTEXT:
+ -----------------------------------------
+ 1. CREATE ARENA
+ 2. ADDING INSTANCES
+ 3. CLEAR ARENA
+ 4. ADDING AN INSTANCE AFTER CLEAR
+ 5. END OF ARENA ALLOCATION
+ */
 int main() {
-    Arena* arena = create_arena(KiB(1)); 
-    Student* student = NULL; 
-    Point* pt = NULL; 
-    printArena(arena); 
+    // ------------------- CREATE ARENA -------------------// 
 
-    int input = 0; 
-    while (input != 6) {
-        printf("Select input:\n");
-        printf("1. Add student\n"); 
-        printf("2. Add point\n");
-        printf("3. Clear arena\n");
-        printf("4. Edit Student\n"); 
-        printf("5. Edit point\n");
-        printf("6. Exit\n"); 
-        scanf("%d", &input);
-
-        switch(input) {
-            case(1): {
-                student = (Student*)arena_alloc(arena, sizeof(Student)); 
-                student->ID = 1; 
-                student->firstName = "Charlie"; 
-                student->lastName = "Cox";
-                printArena(arena); 
-                break; 
-            } case(2): {
-                pt = (Point*)arena_alloc(arena, sizeof(Point));
-                pt->x = 0; 
-                pt->y = 0;
-                printArena(arena);
-                break;
-            } 
-            case(3):
-                arena_clear(arena);
-                break;
-            case(4): 
-                printf("New first name: "); 
-                scanf("%s", student->firstName);
-                printf("New last name: "); 
-                scanf("%s", student->lastName); 
-                break;
-            case(5):
-                printf("x: "); 
-                scanf("%d", &pt->x);
-                printf("y: "); 
-                scanf("%d", &pt->y); 
-                break;
-            case(6):
-                printf("Exiting...\n");
-                break;
-            default:
-                printf("Not an input\n"); 
-        }
-    }
+    Arena* arena = create_arena(KiB(1));
+    printArena(arena);
     
-    printArena(arena); 
-    destroy_arena(arena); 
+    //------------------ ADDING INSTANCES -----------------// 
 
+    Person* p = (Person*)arena_alloc(arena, sizeof(Person)); 
+    p->ID = 1; 
+    p->name = "Ashvin";
+    printf("size: %zu | address: %p\n", sizeof(Person), &p);
+    printArena(arena); 
+
+    Point* pt = (Point*)arena_alloc(arena, sizeof(Point)); 
+    pt->x = 1;
+    pt->y = 2;
+    printf("size: %zu | address: %p\n", sizeof(Point), &pt);
+    printArena(arena);
+
+    entry_t* entry = (entry_t*)arena_alloc(arena, sizeof(entry_t));
+    entry->key = 23;
+    entry->value = &p;
+    printf("size: %zu | address: %p\n", sizeof(entry_t), &entry);
+    printArena(arena);
+
+    // ------------------ CLEAR ARENA ------------------ // 
+    
+    arena_clear(arena); 
+    printArena(arena);
+
+    // --------------- ADDING AN INSTANCE -------------- // 
+
+    node_t* node = (node_t*)arena_alloc(arena, sizeof(node_t)); 
+    node->value = &pt->x; 
+    node->next = node; 
+    printf("size: %zu | address: %p\n", sizeof(node_t), &node);
+    printArena(arena);
+    
+    // ------------ END OF ARENA ALLOCAtion ------------ // 
+
+    destroy_arena(arena);
     return 0; 
 
 }
 
+// ------------ FUNCTIONS ------------ // 
 void printArena(Arena* arena) {
-    
-    printf("offset: %llu, capacity: %llu\n", arena->offset, arena->capacity);
-    
+    printf("offset: %llu | capacity: %llu\n", arena->offset, arena->capacity);
 }
