@@ -1,4 +1,5 @@
 #include "base.h" 
+#include <stdio.h>
 
 void printArena(Arena* arena); 
 
@@ -14,59 +15,61 @@ typedef struct pt {
 } Point;
 
 int main() {
-    Arena* arena = create_arena(MiB(1)); 
+    Arena* arena = create_arena(KiB(1)); 
+    Student* student = NULL; 
+    Point* pt = NULL; 
     printArena(arena); 
 
-    Student* Pete = (Student*)arena_alloc(arena, sizeof(Student));
-    Pete->ID = 1; 
-    Pete->firstName = "Pete"; 
-    Pete->lastName = "Castle";
-    printArena(arena); 
+    int input = 0; 
+    while (input != 6) {
+        printf("Select input:\n");
+        printf("1. Add student\n"); 
+        printf("2. Add point\n");
+        printf("3. Clear arena\n");
+        printf("4. Edit Student\n"); 
+        printf("5. Edit point\n");
+        printf("6. Exit\n"); 
+        scanf("%d", &input);
 
-    Student* Charlie = (Student*)arena_alloc(arena, sizeof(Student)); 
-    Charlie->ID = 456; 
-    Charlie->firstName = "Charlie"; 
-    Charlie->lastName = "Cox"; 
-    printArena(arena); 
-
-    Student* Karen = (Student*)arena_alloc(arena, sizeof(Student)); 
-    Karen->ID = 267; 
-    Karen->firstName = "Karen"; 
-    Karen->lastName = "Page";
-    printArena(arena); 
-
-    Student* Foggy = (Student*)arena_alloc(arena, sizeof(Student)); 
-    Foggy->ID = 219; 
-    Foggy->firstName = "Foggy"; 
-    Foggy->lastName = "Nelson"; 
-    printArena(arena); 
-
-    
-    Point* p1 = (Point*)arena_alloc(arena, sizeof(Point)); 
-    p1->x = 0; 
-    p1->y = 0;
-
-    Point* p2 = (Point*)arena_alloc(arena, sizeof(Point));
-    p2->x = 1;
-    p2->y = 1;
-    
-    Point* p3 = (Point*)arena_alloc(arena, sizeof(Point)); 
-    p3->x = 2;
-    p3->y = 2;
-
-    printArena(arena);
-
-    //arena_clear(arena); 
-
-    for(i32 i = 0; i < 100; i++) {
-        int* ptr = (int*)arena_alloc(arena, 4);
-        *ptr = i; 
+        switch(input) {
+            case(1): {
+                student = (Student*)arena_alloc(arena, sizeof(Student)); 
+                student->ID = 1; 
+                student->firstName = "Charlie"; 
+                student->lastName = "Cox";
+                printArena(arena); 
+                break; 
+            } case(2): {
+                pt = (Point*)arena_alloc(arena, sizeof(Point));
+                pt->x = 0; 
+                pt->y = 0;
+                printArena(arena);
+                break;
+            } 
+            case(3):
+                arena_clear(arena);
+                break;
+            case(4): 
+                printf("New first name: "); 
+                scanf("%s", student->firstName);
+                printf("New last name: "); 
+                scanf("%s", student->lastName); 
+                break;
+            case(5):
+                printf("x: "); 
+                scanf("%d", &pt->x);
+                printf("y: "); 
+                scanf("%d", &pt->y); 
+                break;
+            case(6):
+                printf("Exiting...\n");
+                break;
+            default:
+                printf("Not an input\n"); 
+        }
     }
-
-    arena_pop(arena, sizeof(int));
-   
+    
     printArena(arena); 
-
     destroy_arena(arena); 
 
     return 0; 
