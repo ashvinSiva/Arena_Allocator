@@ -39,19 +39,19 @@ int main() {
     
     //------------------ ADDING INSTANCES -----------------// 
 
-    Person* p = (Person*)arena_alloc(arena, sizeof(Person)); 
+    Person* p = (Person*)arena_push(arena, sizeof(Person)); 
     p->ID = 1; 
     p->name = "Ashvin";
     printf("size: %zu | address: %p\n", sizeof(Person), &p);
     printArena(arena); 
 
-    Point* pt = (Point*)arena_alloc(arena, sizeof(Point)); 
+    Point* pt = (Point*)arena_push(arena, sizeof(Point)); 
     pt->x = 1;
     pt->y = 2;
     printf("size: %zu | address: %p\n", sizeof(Point), &pt);
     printArena(arena);
 
-    entry_t* entry = (entry_t*)arena_alloc(arena, sizeof(entry_t));
+    entry_t* entry = (entry_t*)arena_push(arena, sizeof(entry_t));
     entry->key = 23;
     entry->value = &p;
     printf("size: %zu | address: %p\n", sizeof(entry_t), &entry);
@@ -64,7 +64,7 @@ int main() {
 
     // --------------- ADDING AN INSTANCE -------------- // 
 
-    node_t* node = (node_t*)arena_alloc(arena, sizeof(node_t)); 
+    node_t* node = (node_t*)arena_push(arena, sizeof(node_t)); 
     node->value = &pt->x; 
     node->next = node; 
     printf("size: %zu | address: %p\n", sizeof(node_t), &node);

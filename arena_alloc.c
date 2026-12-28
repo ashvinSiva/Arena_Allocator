@@ -24,7 +24,7 @@ void destroy_arena(Arena* arena) {
 
 // arena: the arena to add an instance 
 // size: takes the size of a reference type 
-void* arena_alloc(Arena* arena, u64 size) {
+void* arena_push(Arena* arena, u64 size) {
     // Get proper alignment 
     u64 align_pos = ALIGN_UP(arena->offset, ALIGN);  
     // Ensure the addition does not exceed capacity
@@ -36,7 +36,17 @@ void* arena_alloc(Arena* arena, u64 size) {
           
     return out;
 }
- 
+
+// arena: the arena that pops the object
+// size: the most recent object size in bytes to pop in the arena
+void arena_pop(Arena* arena, u64 size){
+    // Ensures if the size of object is not greater than the offset.
+    // Otherwise it exceeds the arena deletion, so arena->offset is the limit 
+    // to clear the arena
+    size = (size < arena->offset) ? size : arena->offset;
+    arena->offset -= size; 
+} 
+
 // arena: the arena to reset offset
 void arena_clear(Arena* arena)  {
     arena->offset = 0; 
