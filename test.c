@@ -34,11 +34,11 @@ typedef struct node {
 int main() {
     // ------------------- CREATE ARENA -------------------// 
 
-    Arena* arena = create_arena(KiB(1));
+    Arena* arena = create_arena(GiB(1), KiB(1));
     printArena(arena);
     
     //------------------ ADDING INSTANCES -----------------// 
-
+    
     Person* p = (Person*)arena_push(arena, sizeof(Person)); 
     p->ID = 1; 
     p->name = "Ashvin";
@@ -50,7 +50,7 @@ int main() {
     pt->y = 2;
     printf("size: %zu | address: %p\n", sizeof(Point), &pt);
     printArena(arena);
-
+    
     entry_t* entry = (entry_t*)arena_push(arena, sizeof(entry_t));
     entry->key = 23;
     entry->value = &p;
@@ -79,5 +79,5 @@ int main() {
 
 // ------------ FUNCTIONS ------------ // 
 void printArena(Arena* arena) {
-    printf("offset: %llu | capacity: %llu\n", arena->offset, arena->capacity);
+    printf("offset: %llu | capacity: %llu\n", arena->offset, arena->reserved_size);
 }

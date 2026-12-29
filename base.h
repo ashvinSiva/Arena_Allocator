@@ -1,14 +1,23 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <inttypes.h>
 #include <assert.h>
+#include <errno.h>
 
+#include <sys/mman.h>
+#include <unistd.h>
 
 /* TODO:
- * Add reserved and committed size in arena
- * Provide more test cases (specifically for arena_pop)
+ * > Add reserved and committed size in arena
+ * > Provide more test cases (specifically for arena_pop)
+ * > Update arena_push
+ * > Update arena_clear
+ * > " arena_pop
+ * > add necessary methods
+ * > provide documentation
  */ 
+
+// Hardware page size: 16 KiB = 16 * 2^10 bytes
 
 // The strict padding alignment in memory
 #define ALIGN (sizeof(void*)) 
@@ -16,10 +25,10 @@
 /* Rounds the cursor to the next aligned address, maintaining contiguos 
  * memory space consistently.
  * -------------------------------------------------------------------------
- * offset: the current offset of the arena
- * align: the specified padding size for proper memory alignment  
+ * o: the current offset of the arena
+ * a: the specified padding size for proper memory alignment  
  */
-#define ALIGN_UP(offset, align) ((offset + (align - 1)) & ~(align - 1))
+#define ALIGN_UP(o,a) ((o + (a - 1)) & ~(a - 1))
 #define MIN(a,b) (a < b ? a : b)
 #define MAX(a,b) (a > b ? a : b)
 
@@ -37,16 +46,17 @@ typedef uint64_t u64;
 
 // base: the allocated memory space in the heap
 // offset: the displacement to track the size of the arena
-// capacity: the maximum size that the arena can hold
 typedef struct {
-    void* base; 
+    void* base;
     u64 offset;
-    u64 capacity;
-} Arena; 
+    u64 commit_offset; 
+    u64 reserved_size; 
+    u64 committed_size; 
+} Arena;
 
 // ------------------------------- FUNCTIONS --------------------------------- // 
 // Create a heap-based arena, accepts an unsigned capacity integer 
-Arena* create_arena(u64);
+Arena* create_arena(u64, u64);
 // Frees the heap-based arena 
 void destroy_arena(Arena*);
 // Add an instance into the arena, accepts the size of an object
@@ -56,5 +66,10 @@ void arena_clear(Arena*);
 // Removes an object from the top of the arena
 void arena_pop(Arena*, u64);
 
+void arena_reserve(); 
 
+void arena_commit(); 
 
+void arena_release_reserve(); 
+
+void arena_release_commit(); 

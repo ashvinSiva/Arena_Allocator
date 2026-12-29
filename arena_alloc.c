@@ -1,34 +1,50 @@
 #include "base.h"
+#include <stdlib.h>
 
-//capacity: a large memory size to request  
-Arena* create_arena(u64 capacity) {
-
+Arena* create_arena(u64 reserved_size, u64 committed_size) {
+    
     Arena* arena = (Arena*)malloc(sizeof(Arena)); 
-    assert(arena); 
+    assert(arena);
 
-    arena->base = malloc(capacity); 
-    assert(arena->base);
-    arena->offset = 0;   
-    arena->capacity = capacity;
+    u32 page_size = getpagesize(); 
+    reserved_size = ALIGN_UP(reserved_size, page_size); 
+    committed_size = ALIGN_UP(committed_size, page_size);
+    
+    // void* addr: arena->base
+    // int len: reserved_size
+    // int prot: PROT_NONE -- no protection
+    // int flags: MAP_SHARED -- how maped memory should be handled
+    // int flides: -1 -- no file descriptor
+    // off_t off: 0 -- offset position
+    void* mem_map = mmap(arena->base, reserved_size, PROT_NONE, MAP_SHARED, -1, 0);
+    assert(mem_map != MAP_FAILED); 
+    arena->offset = 0; 
+    arena->commit_offset = committed_size-1; 
+    arena->reserved_size = reserved_size; 
+    arena->committed_size = committed_size;
     
     return arena;
 }
 
-// arena: the arena to free the memory heap
 void destroy_arena(Arena* arena) {
-    free(arena->base); 
+    // Caution when -DNDEBUG when asserting this condition
+    int result = munmap(arena->base, arena->reserved_size);
+    if (result == -1) {
+        perror("unmap was unsuccessful\n"); 
+        exit(EXIT_FAILURE);
+    }
     arena->base = NULL;
+
     free(arena);
     arena = NULL;
 }
 
-// arena: the arena to add an instance 
-// size: takes the size of a reference type 
 void* arena_push(Arena* arena, u64 size) {
+
     // Get proper alignment 
     u64 align_pos = ALIGN_UP(arena->offset, ALIGN);  
     // Ensure the addition does not exceed capacity
-    assert(align_pos + size < arena->capacity); 
+    assert(align_pos + size < arena->reserved_size); 
     // Set new displacement in the arena
     arena->offset = align_pos + size;    
     // pointer-bit arithmetic; return the starting address of object
@@ -37,18 +53,27 @@ void* arena_push(Arena* arena, u64 size) {
     return out;
 }
 
-// arena: the arena that pops the object
-// size: the most recent object size in bytes to pop in the arena
 void arena_pop(Arena* arena, u64 size){
     // Ensures if the size of object is not greater than the offset.
     // Otherwise it exceeds the arena deletion, so arena->offset is the limit 
     // to clear the arena
-    size = (size < arena->offset) ? size : arena->offset;
+    size = MIN(size, arena->offset);
     arena->offset -= size; 
-} 
+}
 
-// arena: the arena to reset offset
 void arena_clear(Arena* arena)  {
     arena->offset = 0; 
 }
 
+
+void arena_commit() {
+    
+}
+
+void arena_release_reserve() {
+    
+}
+
+void arena_release_commit() {
+    
+}
