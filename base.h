@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdbool.h>
 #include <assert.h>
 #include <errno.h>
 
@@ -15,6 +16,7 @@
  * > " arena_pop
  * > add necessary methods
  * > provide documentation
+ * > rename macarena?
  */ 
 
 // Hardware page size: 16 KiB = 16 * 2^10 bytes
@@ -57,19 +59,17 @@ typedef struct {
 // ------------------------------- FUNCTIONS --------------------------------- // 
 // Create a heap-based arena, accepts an unsigned capacity integer 
 Arena* create_arena(u64, u64);
-// Frees the heap-based arena 
-void destroy_arena(Arena*);
+// Unmaps the reserved arena 
+bool destroy_arena(Arena*);
 // Add an instance into the arena, accepts the size of an object
 void* arena_push(Arena*, u64);
 // Resets offset to 0
 void arena_clear(Arena*);
 // Removes an object from the top of the arena
 void arena_pop(Arena*, u64);
-
-void arena_reserve(); 
-
-void arena_commit(); 
-
-void arena_release_reserve(); 
-
-void arena_release_commit(); 
+// Maps and creates a reserved arena  
+void* arena_reserve(u64); 
+// committing space within arena
+bool arena_commit(Arena*);
+// release commits before releasing reserved space
+bool arena_decommit(Arena*); 
